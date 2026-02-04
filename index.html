@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mike Mai | Analytics Portfolio</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.staticfile.org/vue/3.3.4/vue.global.prod.min.js"></script>
+    <script src="https://cdn.staticfile.org/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.staticfile.org/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root { --bg: #050505; --text: #ffffff; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            cursor: none; 
+        }
+
+        .font-display { font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; }
+        .font-mono { font-family: 'Courier New', Courier, monospace; letter-spacing: -0.02em; }
+
+        /* 光标 */
+        .cursor-dot, .cursor-follower {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: exclusion;
+        }
+        .cursor-dot { width: 10px; height: 10px; background: white; top: 0; left: 0; }
+        .cursor-follower { width: 50px; height: 50px; border: 1px solid white; top: 0; left: 0; transition: transform 0.1s ease-out; }
+
+        /* 跑马灯 */
+        .marquee-container { display: flex; overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: flex; animation: marquee 120s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* 悬停反色（核心交互） */
+        .hover-invert { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .hover-invert:hover { 
+            background-color: #ffffff !important; 
+            color: #000000 !important; 
+            border-color: #000000 !important;
+        }
+        .hover-invert:hover * { 
+            color: #000000 !important; 
+            border-color: #000000 !important; 
+        }
+        .hover-invert:hover .border-white { border-color: #000000 !important; }
+        .hover-invert:hover .border-gray-800 { border-color: #000000 !important; }
+
+        /* 技能跑马灯保留镂空效果（因为是背景装饰） */
+        .outline-text-skills {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3); 
+            color: transparent;
+            transition: all 0.5s ease;
+        }
+        .outline-text-skills:hover {
+            -webkit-text-stroke: 1px #ffffff;
+            opacity: 1;
+        }
+
+        [v-cloak] { opacity: 0; }
+    </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+<div id="app" v-cloak>
+    
+    <div class="cursor-dot" ref="cursorDot"></div>
+    <div class="cursor-follower" ref="cursorFollower"></div>
+
+    <main class="w-full relative">
+
+        <header class="h-screen w-full flex flex-col justify-between p-6 md:p-12 border-b border-[#333]">
+            <nav class="flex justify-between items-start text-xs md:text-sm font-mono uppercase text-gray-500 z-50">
+                <div>Portfolio 2026</div>
+                <div class="text-right group cursor-pointer">
+                    <div class="group-hover:text-white transition-colors">{{ profile.contact.location }}</div>
+                    <div class="group-hover:text-white transition-colors">{{ profile.contact.email }}</div>
+                </div>
+            </nav>
+
+            <div class="relative z-10 mt-20">
+                <h1 class="font-display text-[15vw] leading-none uppercase mix-blend-difference select-none hover:scale-[1.02] transition-transform duration-500 origin-left">
+                    Mike<br>Mai
+                </h1>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-end pb-4 gap-8">
+                <div class="max-w-xl">
+                    <p class="text-xl md:text-2xl font-bold tracking-wide text-white uppercase mb-8">
+                        Business Analytics & <br> Data Strategy
+                    </p>
+                    <div class="flex gap-4">
+                        <a :href="profile.contact.linkedin" target="_blank" class="border border-white px-8 py-3 rounded-full text-xs font-bold uppercase hover:bg-white hover:text-black transition-all cursor-pointer">LinkedIn</a>
+                        <a :href="'mailto:' + profile.contact.email" class="border border-white px-8 py-3 rounded-full text-xs font-bold uppercase hover:bg-white hover:text-black transition-all cursor-pointer">Email Me</a>
+                    </div>
+                </div>
+                <div class="text-right hidden md:block opacity-60">
+                    <div class="text-[5vw] font-display leading-none text-transparent" style="-webkit-text-stroke: 1px white;">M.S.</div>
+                    <div class="font-mono text-xs text-gray-400 uppercase tracking-widest">Business Analytics @ USC</div>
+                </div>
+            </div>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 border-b border-[#333]">
+            <div class="p-8 md:p-16 border-b md:border-b-0 md:border-r border-[#333] hover-invert group cursor-none">
+                <h3 class="font-mono text-xs text-gray-500 mb-6">01 / EDUCATION</h3>
+                <h2 class="text-4xl md:text-5xl font-display mb-3">USC Marshall</h2>
+                <p class="text-lg mb-8 italic text-gray-400 font-serif">Master of Science in Business Analytics</p>
+                <ul class="space-y-3 font-mono text-sm text-gray-500">
+                    <li v-for="course in profile.education.usc.courses">→ {{ course }}</li>
+                </ul>
+            </div>
+            <div class="p-8 md:p-16 hover-invert group cursor-none">
+                <h3 class="font-mono text-xs text-gray-500 mb-6">02 / UNDERGRAD</h3>
+                <h2 class="text-4xl md:text-5xl font-display mb-3">UC Irvine</h2>
+                <p class="text-lg mb-8 italic text-gray-400 font-serif">B.A. Business Economics</p>
+                <ul class="space-y-3 font-mono text-sm text-gray-500">
+                    <li v-for="course in profile.education.uci.courses">→ {{ course }}</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="border-b border-[#333]">
+            <div class="p-6 md:p-12 pt-24">
+                <h3 class="font-display text-[10vw] md:text-[8vw] leading-none mb-16 uppercase text-white select-none">Experience</h3>
+                
+                <div class="space-y-0">
+                    <div v-for="(job, index) in profile.experience" :key="index" class="group border-t border-[#333] py-16 hover-invert transition-all relative cursor-none">
+                        <div class="md:grid md:grid-cols-12 gap-10 px-2 md:px-4">
+                            <div class="col-span-3 mb-8 md:mb-0">
+                                <div class="font-mono text-xs mb-3 border border-current inline-block px-2 py-1 rounded opacity-70">{{ job.period }}</div>
+                                <div class="text-3xl font-bold mb-2">{{ job.company }}</div>
+                                <div class="text-gray-400 italic text-base group-hover:text-black">{{ job.role }}</div>
+                            </div>
+                            <div class="col-span-9 space-y-8">
+                                <p v-for="point in job.points" class="text-xl md:text-2xl text-gray-300 font-light leading-relaxed border-l-2 border-[#333] pl-8 transition-all duration-300 group-hover:border-black group-hover:text-black">
+                                    {{ point }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="border-b border-[#333] bg-[#050505] text-white">
+            <div class="p-6 md:p-12 pt-24">
+                <h3 class="font-display text-[10vw] md:text-[8vw] leading-none mb-12 uppercase text-white select-none">Projects</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div v-for="(proj, i) in profile.projects" :key="i" class="border-t border-r border-[#333] p-8 md:p-16 min-h-[50vh] flex flex-col justify-between hover-invert group cursor-none">
+                    <div>
+                        <div class="flex justify-between items-start mb-8">
+                            <h4 class="text-3xl font-bold uppercase max-w-xs leading-tight">{{ proj.name }}</h4>
+                            <span class="font-mono text-xs border border-current px-3 py-1 rounded-full whitespace-nowrap opacity-60">{{ proj.date }}</span>
+                        </div>
+                        <ul class="space-y-4 font-light text-lg text-gray-300 group-hover:text-black">
+                            <li v-for="point in proj.details" class="flex items-start">
+                                <span class="mr-3 mt-2 text-[6px]">●</span>
+                                <span class="leading-relaxed">{{ point }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="mt-12 pt-8 border-t border-gray-800 flex flex-wrap gap-3 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <span v-for="tech in proj.tech" class="text-xs font-mono uppercase tracking-widest border border-current px-2 py-1">
+                            {{ tech }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="border-b border-[#333] relative overflow-hidden bg-[#080808]">
+            <div class="absolute top-10 right-10 opacity-[0.03] font-display text-[15vw] leading-none text-right pointer-events-none whitespace-nowrap text-white">
+                UCI ESPORTS
+            </div>
+            <div class="p-8 md:p-20 relative z-10">
+                <div class="md:w-3/4">
+                    <h3 class="font-mono text-gray-400 text-xs mb-8 uppercase tracking-widest">Leadership & Athletics</h3>
+                    <h2 class="text-4xl md:text-6xl font-display uppercase mb-8 text-white">Scholarship Athlete</h2>
+                    <p class="text-xl md:text-2xl text-gray-300 leading-relaxed mb-12 font-light border-l-4 border-white pl-6">
+                        Fostered collaboration within a globally diverse, high-performance roster. Facilitated structured strategy reviews to synthesize feedback from diverse stakeholders, minimizing execution errors under high-pressure tournament conditions.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 border-b border-[#333] overflow-hidden bg-black">
+            <div class="marquee-container">
+                <div class="marquee-content gap-16 px-8">
+                    <span v-for="n in 20" :key="n" class="flex gap-16 items-center">
+                        <span v-for="skill in profile.skills" class="text-6xl md:text-8xl font-display uppercase cursor-default outline-text-skills hover:text-white">
+                            {{ skill }}
+                        </span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <footer class="p-12 md:p-24 flex flex-col items-center justify-center text-center min-h-[60vh] bg-[#050505]">
+            <h2 class="text-[15vw] font-display leading-none mb-12 hover:scale-105 transition-transform duration-500 cursor-pointer mix-blend-difference">
+                <a :href="'mailto:' + profile.contact.email" class="hover:text-gray-300 transition-colors">SAY HELLO</a>
+            </h2>
+            <div class="flex flex-col md:flex-row gap-6 md:gap-16 font-mono text-sm text-gray-500 uppercase tracking-widest">
+                <a :href="profile.contact.linkedin" target="_blank" class="hover:text-white hover:underline underline-offset-4">LinkedIn</a>
+                <span>{{ profile.contact.phone }}</span>
+                <span>Los Angeles, CA</span>
+            </div>
+            <div class="mt-24 pt-8 border-t border-[#222] w-full flex flex-wrap justify-center gap-8 text-xs text-gray-700 font-mono">
+                <span v-for="int in profile.interests">♥ {{ int }}</span>
+            </div>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+        setup() {
+            const cursorDot = ref(null);
+            const cursorFollower = ref(null);
+
+            const profile = {
+                contact: {
+                    location: "Los Angeles, CA 90007",
+                    phone: "(949) 743-4045",
+                    email: "kexiajie@usc.edu",
+                    linkedin: "https://www.linkedin.com/in/kexiajiemai/"
+                },
+                education: {
+                    usc: {
+                        school: "University of Southern California",
+                        degree: "Master of Science in Business Analytics (STEM)",
+                        courses: ["SQL Databases", "Advanced Regression Analysis", "Risk Analysis"]
+                    },
+                    uci: {
+                        school: "University of California - Irvine",
+                        degree: "Bachelor of Arts in Business Economics",
+                        courses: ["Corporate Finance", "Applied Econometrics", "Economics of Strategy"]
+                    }
+                },
+                experience: [
+                    {
+                        company: "Caixin Securities",
+                        role: "Investment Analyst Intern",
+                        period: "June 2024 - Sept 2024",
+                        points: [
+                            "Conducted quantitative market analysis on 10+ listed companies, synthesizing financial statements and macro indicators.",
+                            "Delivered strategic risk assessment regarding 70% pediatric market share vs declining birth rates to advise on total addressable market contraction.",
+                            "Optimized portfolio monitoring workflows by building an Excel tracker for $130B+ in assets, enabling real-time volatility tracking."
+                        ]
+                    }
+                ],
+                projects: [
+                    {
+                        name: "Entertainment Data Strategy",
+                        date: "Dec 2025",
+                        details: [
+                            "Merged and scrubbed disparate datasets (Artists, Concerts, Bookings) using SQL (Joins, Window Functions).",
+                            "Discovered multi-member bands drive 90% of segment revenue ($120k) compared to 10% ($12k) from solo artists.",
+                            "Visualized revenue disparities using Python (Matplotlib/Seaborn) to advise C-suite pivot to group acts."
+                        ],
+                        tech: ["SQL", "Python", "Seaborn", "Strategy"]
+                    },
+                    {
+                        name: "AI Case Competition",
+                        date: "Sept 2025",
+                        details: [
+                            "Analyzed user requirements identifying 75% 'value leakage' due to information overload.",
+                            "Defined target user personas based on engagement metrics (60% attending 8+ events/month).",
+                            "Validated business feasibility where 90% of respondents confirmed significant value add."
+                        ],
+                        tech: ["Market Research", "Data Validation", "Product Strategy"]
+                    }
+                ],
+                skills: ["Python", "SQL", "Tableau", "Machine Learning", "Strategy", "A/B Testing", "Excel Modeling", "Data Viz"],
+                interests: ["Competitive Esports", "GenAI Trends", "Skiing", "Global Travel"]
+            };
+
+            onMounted(() => {
+                if (typeof gsap !== 'undefined') {
+                    gsap.registerPlugin(ScrollTrigger);
+
+                    gsap.from("header h1", {
+                        y: 100, opacity: 0, duration: 1.5, ease: "power4.out", delay: 0.2
+                    });
+
+                    const moveCursor = (e) => {
+                        const x = e.clientX;
+                        const y = e.clientY;
+                        gsap.set(cursorDot.value, { x: x - 5, y: y - 5 });
+                        gsap.to(cursorFollower.value, { x: x - 25, y: y - 25, duration: 0.15 });
+                    };
+                    window.addEventListener('mousemove', moveCursor);
+
+                    // 鼠标交互增强
+                    const hoverables = document.querySelectorAll('a, .hover-invert, h1, .group');
+                    hoverables.forEach(el => {
+                        el.addEventListener('mouseenter', () => {
+                            gsap.to(cursorFollower.value, { scale: 2.5, backgroundColor: 'rgba(255,255,255,0.1)', duration: 0.3 });
+                        });
+                        el.addEventListener('mouseleave', () => {
+                            gsap.to(cursorFollower.value, { scale: 1, backgroundColor: 'transparent', duration: 0.3 });
+                        });
+                    });
+
+                    gsap.utils.toArray("section").forEach(sec => {
+                        gsap.from(sec, {
+                            scrollTrigger: { trigger: sec, start: "top 85%" },
+                            y: 30, opacity: 0, duration: 0.8, ease: "power2.out"
+                        });
+                    });
+                }
+            });
+
+            return { profile, cursorDot, cursorFollower };
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
